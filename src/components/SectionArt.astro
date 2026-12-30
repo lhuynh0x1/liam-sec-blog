@@ -1,47 +1,8 @@
 ---
-// One picture per section, all set in the same night range as the home page.
-// Colours come from --c, so a new section without a drawing still gets a ridge.
+// A close-up of the home page globe for each section, from public/images/globe.
+// A section without its own picture shares the blog's.
+import { existsSync } from 'node:fs';
 const { section } = Astro.props;
+const name = existsSync(`public/images/globe/${section}.webp`) ? section : 'blog';
 ---
-<svg class="art" viewBox="0 0 480 240" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
-  <g fill="#dfe8ff">
-    {[[38, 40], [92, 78], [150, 30], [214, 62], [262, 24], [300, 84], [418, 36], [452, 92], [120, 118], [24, 110]].map(([x, y], i) => <circle cx={x} cy={y} r={i % 3 ? 1 : 1.7} opacity={i % 2 ? 0.5 : 0.85} />)}
-  </g>
-  <path class="art-far" d="M-2400 176 -2100 150 -1800 180 -1500 146 -1200 178 -900 152 -600 180 -340 150 -160 176 0 158 70 124 128 160 190 134 250 172 330 118 400 160 480 130V240H-2400Z" />
-  {section === 'certifications' && (
-    <g>
-      <defs><linearGradient id="art-beam" x1="1" y1="0" x2="0" y2="0"><stop stop-color="#ffd28a" stop-opacity=".6" /><stop offset="1" stop-color="#ffd28a" stop-opacity="0" /></linearGradient></defs>
-      <path class="art-beam" fill="url(#art-beam)" d="M372 98 20 40V156Z" />
-      <g class="art-near">
-        <path d="M-2400 214C-1400 200-600 222 0 212C130 208 250 190 340 180S440 180 480 174V240H-2400Z" />
-        <path d="M344 112h56v7h-56zM350 86h44v28h-44zM344 88l28-19 28 19z" />
-        <path fill="none" stroke-width="4" d="M352 118 342 184M392 118 402 184M350 138 398 160M394 138 346 160" />
-      </g>
-      <path class="art-light" d="M354 92h10v12h-10zM367 92h10v12h-10zM380 92h10v12h-10z" />
-    </g>
-  )}
-  {section === 'blog' && (
-    <g>
-      <g class="art-smoke">
-        {[0, 1, 2].map(i => <circle cx="397" cy="92" r="9" style={`animation-delay:${i * -2}s`} />)}
-      </g>
-      <g class="art-near">
-        <path d="M-2400 212C-1400 202-600 218 0 208S300 182 480 192V240H-2400Z" />
-        <path d="M388 98h18v44h-18zM296 150l64-46 70 46zM306 146h114v52H306z" />
-        <path d="M250 112l16 34h-8l14 28h-8l12 26h-52l12-26h-8l14-28h-8zM462 128l12 26h-6l10 22h-6l10 24h-40l10-24h-6l10-22h-6z" />
-      </g>
-      <path class="art-light" d="M324 156h32v24h-32zM380 156h20v42h-20z" />
-      <path class="art-far" d="M339 156h2v24h-2zM324 167h32v2h-32z" />
-    </g>
-  )}
-  {section === 'ctf' && (
-    <g>
-      <g class="art-near">
-        <path d="M-2400 224C-1400 212-600 230 0 220L120 206 200 178 252 162 300 128 350 106 384 124 420 160 480 178V240H-2400Z" />
-        <path d="M347 34h5v76h-5z" />
-      </g>
-      <path class="art-ridge" d="M350 106 300 128 326 128 336 144 354 126 372 140 384 124Z" />
-      <path class="art-flag" d="M352 36C370 26 386 48 414 36L404 54 414 72C386 84 370 62 352 72Z" />
-    </g>
-  )}
-</svg>
+<img class="art" src={`/images/globe/${name}.webp`} alt="" width="1400" height="800" />

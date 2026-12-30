@@ -30,7 +30,6 @@ const canonical = new URL(path, Astro.site);
   </head>
   <body data-section={section}>
     <a class="skip" href="#main">Skip to content</a>
-    <canvas id="stars" aria-hidden="true"></canvas>
     <header class="top">
       <div class="wrap">
         <a class="logo" href="/"><b>[</b>sec_portfolio<b>]</b></a>
@@ -50,7 +49,6 @@ const canonical = new URL(path, Astro.site);
     </footer>
     <Search />
     <script>
-      import '../scripts/stars.js';
       const menu = document.querySelector('.menu');
       const nav = document.getElementById('nav');
       menu.addEventListener('click', () => {

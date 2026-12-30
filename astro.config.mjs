@@ -7,7 +7,7 @@ export default defineConfig({
     shikiConfig: { theme: 'github-dark-default' },
   },
   fonts: [
-    { provider: fontProviders.fontsource(), name: 'Schibsted Grotesk', cssVariable: '--font-text', weights: ['400 900'], styles: ['normal', 'italic'], fallbacks: ['system-ui', 'sans-serif'] },
-    { provider: fontProviders.fontsource(), name: 'JetBrains Mono', cssVariable: '--font-mono', weights: ['400 800'], styles: ['normal'], fallbacks: ['ui-monospace', 'monospace'] },
+    { provider: fontProviders.fontsource(), name: 'Geist', cssVariable: '--font-text', weights: ['100 900'], styles: ['normal'], fallbacks: ['system-ui', 'sans-serif'] },
+    { provider: fontProviders.fontsource(), name: 'Geist Mono', cssVariable: '--font-mono', weights: ['100 900'], styles: ['normal'], fallbacks: ['ui-monospace', 'monospace'] },
   ],
 });

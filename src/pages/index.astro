@@ -1,36 +1,44 @@
 ---
 import { render } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import Scene from '../components/Scene.astro';
 import Terminal from '../components/Terminal.astro';
 import ArticleList from '../components/ArticleList.astro';
-import SectionArt from '../components/SectionArt.astro';
 import CertWall from '../components/CertWall.astro';
 import { SECTIONS } from '../config.js';
-import { getArticles, getCertifications, getProfile } from '../content.js';
+import { articleUrl, getArticles, getCertifications, getProfile } from '../content.js';
 
 const profile = await getProfile();
 const { name, headline, whoami, intro } = profile.data;
 const { Content } = await render(profile);
 const articles = await getArticles();
+// The globe skips articles that are only headings so far
+const onGlobe = articles.filter(a => a.body.replace(/^#.*$/gm, '').trim()).slice(0, 8);
 const certCount = (await getCertifications()).length;
 ---
 <Base title={`${name} | ${headline}`} description={intro}>
-  <section class="hero">
-    <div class="wrap">
-      <div class="hero-text">
-        <p class="hello">Hi, I'm {name}.</p>
-        <h1>{headline}</h1>
-        <p>{intro}</p>
-        <p class="actions">
-          <a class="button" href="#writing">Read the writeups</a>
-          <a href="/certifications/">See certifications</a>
-        </p>
-      </div>
+  <div class="stage">
+    <div class="sky"><div>
+      <canvas id="globe" aria-hidden="true"></canvas>
+      {onGlobe.length > 0 && (
+        <a id="alert" href={articleUrl(onGlobe[0])} data-articles={JSON.stringify(onGlobe.map(a => ({
+          title: a.data.title, section: SECTIONS[a.data.section].title, url: articleUrl(a),
+        })))}><span>{SECTIONS[onGlobe[0].data.section].title}</span><strong>{onGlobe[0].data.title}</strong></a>
+      )}
+    </div></div>
+    <section class="wrap hero">
+      <p class="hello">Hi, I'm {name}.</p>
+      <h1>{headline}</h1>
+      <p>{intro}</p>
+      <p class="actions">
+        <a class="button" href="#writing">Read the writeups</a>
+        <a href="/certifications/">See certifications</a>
+      </p>
+    </section>
+    <section class="wrap console">
+      <h2>Look around from the terminal</h2>
       <Terminal whoami={whoami} />
-    </div>
-    <Scene />
-  </section>
+    </section>
+  </div>
   <div class="ground">
     {profile.body?.trim() && (
       <section class="wrap about">
@@ -39,13 +47,11 @@ const certCount = (await getCertifications()).length;
       </section>
     )}
     <section class="wrap" id="writing">
-      <h2>Latest writing</h2>
+      <div class="head">
+        <h2>Latest writing</h2>
+        <nav aria-label="All sections">{Object.entries(SECTIONS).map(([id, s]) => <a href={`/${id}/`}>All {s.title}</a>)}</nav>
+      </div>
       <ArticleList articles={articles.slice(0, 6)} showSection feature />
-      <nav class="sections" aria-label="All sections">
-        {Object.entries(SECTIONS).map(([id, s]) => (
-          <a href={`/${id}/`} data-section={id}><SectionArt section={id} /><strong>{s.title}</strong><span>{s.description}</span></a>
-        ))}
-      </nav>
     </section>
     <section class="wrap">
       <div class="head"><h2>Certifications</h2><a href="/certifications/">See all {certCount}</a></div>
@@ -53,3 +59,11 @@ const certCount = (await getCertifications()).length;
     </section>
   </div>
 </Base>
+<script>
+  // The headline shows first; the globe follows once the page has settled
+  const load = () => import('../scripts/stage.js').then(m => m.start()).catch(err => {
+    console.warn('The globe needs WebGL:', err);
+    document.querySelector('.stage').classList.add('flat');
+  });
+  if (document.getElementById('alert')) (window.requestIdleCallback ?? setTimeout)(load);
+</script>
