@@ -1,0 +1,10 @@
+---
+import Base from '../../layouts/Base.astro';
+import CertWall from '../../components/CertWall.astro';
+import SectionArt from '../../components/SectionArt.astro';
+const description = "Security certifications I've earned. Select one to see the full certificate.";
+---
+<Base title="Certifications | sec_portfolio" description={description}>
+  <div class="page-head"><SectionArt section="certifications" /><div class="wrap"><h1>Certifications</h1><p>{description}</p></div></div>
+  <div class="wrap page"><CertWall full /></div>
+</Base>

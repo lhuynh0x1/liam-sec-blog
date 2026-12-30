@@ -1,0 +1,79 @@
+<dialog id="search" aria-label="Search articles">
+  <form method="dialog">
+    <input id="search-input" type="search" placeholder="Search articles and tags" autocomplete="off" aria-label="Search articles and tags" />
+    <button>Close</button>
+  </form>
+  <p id="search-status" role="status">Type to search every article.</p>
+  <ul id="search-results"></ul>
+</dialog>
+<script>
+  const dialog = document.getElementById('search');
+  const input = document.getElementById('search-input');
+  const status = document.getElementById('search-status');
+  const list = document.getElementById('search-results');
+  let index;
+
+  async function open() {
+    if (dialog.open) return;
+    dialog.showModal();
+    input.select();
+    try {
+      index ??= await (await fetch('/search.json')).json();
+      if (input.value) search();
+    } catch {
+      status.textContent = "Search couldn't load. Close this and try again.";
+    }
+  }
+
+  function search() {
+    if (!index) return;
+    const words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
+    // Title and tag matches rank above matches in the article body
+    const hits = !words.length ? [] : index
+      .map(a => {
+        const top = `${a.title} ${a.tags.join(' ')} ${a.section}`.toLowerCase();
+        const all = `${top} ${a.excerpt} ${a.text}`.toLowerCase();
+        return { a, score: words.every(w => all.includes(w)) ? 1 + words.filter(w => top.includes(w)).length : 0 };
+      })
+      .filter(h => h.score)
+      .sort((x, y) => y.score - x.score);
+
+    status.textContent = !words.length ? 'Type to search every article.'
+      : hits.length ? `${hits.length} ${hits.length === 1 ? 'article' : 'articles'}`
+      : `Nothing matches "${input.value.trim()}".`;
+    list.replaceChildren(...hits.map(({ a }) => {
+      const item = document.createElement('li');
+      const link = document.createElement('a');
+      const title = document.createElement('strong');
+      const excerpt = document.createElement('span');
+      link.href = a.url;
+      title.textContent = a.title;
+      excerpt.textContent = `${a.section} · ${a.excerpt}`;
+      link.append(title, excerpt);
+      item.append(link);
+      return item;
+    }));
+  }
+
+  input.addEventListener('input', search);
+  // Enter opens the top result instead of submitting the dialog
+  input.addEventListener('keydown', e => {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    list.querySelector('a')?.click();
+  });
+  // Up and down move through the results
+  dialog.addEventListener('keydown', e => {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    const stops = [input, ...list.querySelectorAll('a')];
+    const next = stops[stops.indexOf(document.activeElement) + (e.key === 'ArrowDown' ? 1 : -1)];
+    if (!next) return;
+    e.preventDefault();
+    next.focus();
+  });
+  dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
+  document.querySelector('.search-open').addEventListener('click', open);
+  document.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); open(); }
+  });
+</script>

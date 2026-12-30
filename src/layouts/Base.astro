@@ -1,0 +1,61 @@
+---
+import { Font } from 'astro:assets';
+import '../styles/global.css';
+import { SECTIONS } from '../config.js';
+import Search from '../components/Search.astro';
+
+const { title, description, section = '', type = 'website' } = Astro.props;
+const path = Astro.url.pathname;
+const links = [
+  ...Object.entries(SECTIONS).map(([id, s]) => ({ href: `/${id}/`, label: s.title })),
+  { href: '/certifications/', label: 'Certifications' },
+];
+const canonical = new URL(path, Astro.site);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={type} />
+    <meta property="og:url" content={canonical} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <Font cssVariable="--font-text" preload />
+    <Font cssVariable="--font-mono" />
+  </head>
+  <body data-section={section}>
+    <a class="skip" href="#main">Skip to content</a>
+    <canvas id="stars" aria-hidden="true"></canvas>
+    <header class="top">
+      <div class="wrap">
+        <a class="logo" href="/"><b>[</b>sec_portfolio<b>]</b></a>
+        <button class="menu" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+        <nav id="nav">
+          {links.map(l => <a href={l.href} aria-current={path.startsWith(l.href) ? 'page' : undefined}>{l.label}</a>)}
+        </nav>
+        <button class="search-open" type="button">Search <kbd>Ctrl K</kbd></button>
+      </div>
+    </header>
+    <main id="main"><slot /></main>
+    <footer>
+      <div class="wrap">
+        <span>Built with coffee and too many late nights</span>
+        <a href="#main">Back to top</a>
+      </div>
+    </footer>
+    <Search />
+    <script>
+      import '../scripts/stars.js';
+      const menu = document.querySelector('.menu');
+      const nav = document.getElementById('nav');
+      menu.addEventListener('click', () => {
+        menu.setAttribute('aria-expanded', String(nav.classList.toggle('open')));
+      });
+    </script>
+  </body>
+</html>

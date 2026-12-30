@@ -1,0 +1,28 @@
+---
+import { CHAT_API, SECTIONS } from '../config.js';
+const { whoami } = Astro.props;
+const sections = [...Object.keys(SECTIONS), 'certifications'];
+// Suggested questions appear once the AI backend is connected
+const tries = ['help', 'ls', 'cd ctf', ...(CHAT_API ? ['What certs does Liam have?', 'What does Liam write about?'] : ['cd certifications'])];
+---
+<div class="terminal" data-whoami={whoami} data-sections={sections.join(' ')}>
+  <div class="terminal-bar"><i></i><i></i><i></i><span>bash — ~/portfolio</span></div>
+  <div class="terminal-body" id="t-body">
+    <div><span class="t-prompt">visitor@sec-portfolio:~$</span> <span class="t-cmd typed">whoami</span></div>
+    <div class="t-out">{whoami}</div>
+    <div class="t-out">{CHAT_API ? "Ask me anything about Liam or this site, or type 'help'. Answers are AI-generated and can be wrong." : "Type 'help' to see what you can do here."}</div>
+    <div id="t-log" role="log" aria-label="Terminal output"></div>
+    <form id="t-form" autocomplete="off">
+      <label class="t-prompt" for="t-input">visitor@sec-portfolio:~$</label>
+      <input id="t-input" type="text" maxlength="500" placeholder={CHAT_API ? 'what certs does Liam have?' : 'help'}
+        autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" />
+    </form>
+  </div>
+  <div class="terminal-try">
+    <span>Try</span>
+    {tries.map(t => <button type="button">{t}</button>)}
+  </div>
+</div>
+<script>
+  import '../scripts/terminal.js';
+</script>

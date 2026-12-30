@@ -1,0 +1,20 @@
+{
+  "name": "liam-sec-blog-chat",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+
+  // Regenerates src/knowledge.json from the site content on every dev/deploy.
+  "build": { "command": "node scripts/build-knowledge.mjs" },
+
+  "vars": {
+    "ALLOWED_ORIGINS": "https://www.liamsec.blog,https://liamsec.blog"
+  },
+
+  // Per visitor IP: 8 questions a minute.
+  "ratelimits": [
+    { "name": "RATE_LIMITER", "namespace_id": "1001", "simple": { "limit": 8, "period": 60 } }
+  ],
+
+  "observability": { "enabled": true }
+}

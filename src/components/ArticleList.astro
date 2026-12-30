@@ -1,0 +1,24 @@
+---
+import { SECTIONS } from '../config.js';
+import { articleUrl, formatDate } from '../content.js';
+import SectionArt from './SectionArt.astro';
+const { articles, showSection = false, feature = false } = Astro.props;
+---
+<ul class="articles">
+  {articles.map((a, i) => (
+    <li class:list={{ feature: feature && i === 0 }} style={`view-transition-name:row-${a.id}`} data-section={a.data.section} data-tags={JSON.stringify(a.data.tags)}>
+      <a href={articleUrl(a)}>
+        {feature && i === 0 && <SectionArt section={a.data.section} />}
+        <span class="meta">
+          {showSection && <b>{SECTIONS[a.data.section].title}</b>}
+          <time datetime={a.data.date.toISOString().slice(0, 10)}>{formatDate(a.data.date)}</time>
+          {a.data.difficulty && <span class={`difficulty ${a.data.difficulty}`}>{a.data.difficulty}</span>}
+          {a.data.draft && <span class="difficulty">draft</span>}
+        </span>
+        <h3 class="morph" style={`view-transition-name:title-${a.id}`}>{a.data.title}</h3>
+        <p>{a.data.excerpt}</p>
+        <svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" /></svg>
+      </a>
+    </li>
+  ))}
+</ul>

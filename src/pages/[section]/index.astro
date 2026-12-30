@@ -1,0 +1,51 @@
+---
+import Base from '../../layouts/Base.astro';
+import SectionArt from '../../components/SectionArt.astro';
+import ArticleList from '../../components/ArticleList.astro';
+import { SECTIONS } from '../../config.js';
+import { getArticles } from '../../content.js';
+
+export async function getStaticPaths() {
+  const articles = await getArticles();
+  return Object.keys(SECTIONS).map(section => ({
+    params: { section },
+    props: { articles: articles.filter(a => a.data.section === section) },
+  }));
+}
+
+const { section } = Astro.params;
+const { articles } = Astro.props;
+const { title, description } = SECTIONS[section];
+const tags = [...new Set(articles.flatMap(a => a.data.tags))];
+---
+<Base title={`${title} | sec_portfolio`} description={description} section={section}>
+  <div class="page-head"><SectionArt section={section} /><div class="wrap"><h1>{title}</h1><p>{description}</p></div></div>
+  <div class="wrap page">
+    {articles.length ? (
+      <Fragment>
+        <div class="tags" role="group" aria-label="Filter by tag">
+          <button type="button" aria-pressed="true" data-tag="">All</button>
+          {tags.map(t => <button type="button" aria-pressed="false" data-tag={t}>{t}</button>)}
+        </div>
+        <ArticleList articles={articles} />
+      </Fragment>
+    ) : (
+      <p class="empty">Nothing published here yet. <a href="/#writing">See the latest writing</a>.</p>
+    )}
+  </div>
+</Base>
+<script>
+  const buttons = document.querySelectorAll('.tags button');
+  buttons.forEach(button => button.addEventListener('click', () => {
+    const { tag } = button.dataset;
+    const filter = () => {
+      buttons.forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+      document.querySelectorAll('.articles li').forEach(li => {
+        li.hidden = Boolean(tag) && !JSON.parse(li.dataset.tags).includes(tag);
+      });
+    };
+    // Rows glide to their new places where the browser supports it
+    if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(filter);
+    else filter();
+  }));
+</script>

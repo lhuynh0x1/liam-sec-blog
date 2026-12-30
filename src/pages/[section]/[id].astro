@@ -1,0 +1,86 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import SectionArt from '../../components/SectionArt.astro';
+import { SECTIONS } from '../../config.js';
+import { getArticles, articleUrl, formatDate } from '../../content.js';
+
+export async function getStaticPaths() {
+  return (await getArticles()).map((article, i, all) => ({
+    params: { section: article.data.section, id: article.id },
+    props: { article, newer: all[i - 1], older: all[i + 1] },
+  }));
+}
+
+const { article, newer, older } = Astro.props;
+const { title, excerpt, section, date, tags, difficulty } = article.data;
+const { Content, headings } = await render(article);
+const toc = headings.filter(h => h.depth === 2);
+const minutes = Math.max(1, Math.round(article.body.split(/\s+/).length / 220));
+---
+<Base title={`${title} | sec_portfolio`} description={excerpt} section={section} type="article">
+  <article>
+    <header class="page-head">
+      <SectionArt section={section} />
+      <div class="wrap">
+        <p><a href={`/${section}/`}>{SECTIONS[section].title}</a></p>
+        <h1 class="morph" style={`view-transition-name:title-${article.id}`}>{title}</h1>
+        <p class="meta">
+          <time datetime={date.toISOString().slice(0, 10)}>{formatDate(date)}</time>
+          <span>{minutes} min read</span>
+          {difficulty && <span class={`difficulty ${difficulty}`}>{difficulty}</span>}
+        </p>
+      </div>
+    </header>
+    <div class="wrap page reading">
+      {toc.length > 1 && (
+        <nav class="toc" aria-label="On this page">
+          <strong>On this page</strong>
+          <ul>{toc.map(h => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ul>
+        </nav>
+      )}
+      <div>
+        <div class="prose"><Content /></div>
+        <ul class="tag-list">{tags.map(t => <li>{t}</li>)}</ul>
+        <nav class="more" aria-label="More articles">
+          {[['Newer', newer], ['Older', older]].map(([label, a]) => a && (
+            <a class={label.toLowerCase()} href={articleUrl(a)} data-section={a.data.section}><span>{label}</span><strong>{a.data.title}</strong></a>
+          ))}
+        </nav>
+      </div>
+    </div>
+  </article>
+</Base>
+<script>
+  // Mark the part being read in the contents list
+  const links = [...document.querySelectorAll('.toc a')];
+  const heads = links.map(a => document.getElementById(decodeURIComponent(a.hash.slice(1))));
+  function mark() {
+    const atEnd = innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
+    const now = atEnd ? heads.length - 1 : heads.findLastIndex(h => h.getBoundingClientRect().top < 140);
+    links.forEach((a, i) => i === now ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
+  }
+  if (links.length) {
+    addEventListener('scroll', mark, { passive: true });
+    mark();
+  }
+
+  document.querySelectorAll('.prose pre').forEach(pre => {
+    const wrap = document.createElement('div');
+    wrap.className = 'code';
+    pre.replaceWith(wrap);
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = 'Copy';
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(pre.textContent);
+        button.textContent = 'Copied';
+      } catch {
+        button.textContent = 'Copy failed';
+      }
+      setTimeout(() => { button.textContent = 'Copy'; }, 1500);
+    });
+    wrap.append(pre, button);
+  });
+</script>
