@@ -1,6 +1,6 @@
 ---
 name: Liam
-headline: Senior security analyst on the blue team at Fidelity
-whoami: Senior Security Analyst | Blue Team @ Fidelity | CTF Player
+headline: Senior security analyst on a blue team in financial services
+whoami: Senior Security Analyst | Blue Team | CTF Player
 intro: I write up what I learn from SOC work, certification exams and HackTheBox machines.
 ---
